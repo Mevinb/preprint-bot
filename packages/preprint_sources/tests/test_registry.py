@@ -1,7 +1,10 @@
 """Tests for the source registry."""
 
 import importlib
+import os
+import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -20,6 +23,16 @@ from preprint_sources import (
     get_search_provider,
     get_source,
 )
+
+
+def test_import_without_system_timezone_data():
+    """Import in a fresh interpreter so cached zones cannot mask missing data."""
+    subprocess.run(
+        [sys.executable, "-c", "import preprint_sources"],
+        cwd=Path(__file__).resolve().parents[1] / "src",
+        env={**os.environ, "PYTHONTZPATH": ""},
+        check=True,
+    )
 
 
 def test_arxiv_is_registered():
